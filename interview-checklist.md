@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2. The desk answers from the handbook, not from Gemini's memory. When someone asks "What is my meal limit?", `search()` in `handbook_search.py` finds the closest passages by cosine similarity, and `found_rule_ids()` filters the reply to show only rule IDs that the search actually found—so a hallucinated ID like FIN-099 never appears as a source. The citations on the reply show which rules were really retrieved, with their similarity scores (e.g., 0.71 for FIN-001).
 3.
 4. When a Gemini API call fails (due to overload, network issues, or rate limits), `call_gemini()` in `gemini_client.py` retries up to 3 times with exponential backoff (waiting 1, 2, then 4 seconds). If all 3 attempts fail, it raises `GeminiAPIError`, which `handler.py` turns into a friendly apology: "I'm having trouble connecting right now. Please try again in a moment." This keeps the desk working through transient failures without exposing employees to raw errors.
 5.
-6.
+6. The handbook search uses embeddings (768-dimensional vectors from gemini-embedding-2) compared by cosine similarity, keeping the top 5 matches closest to the question. The `found_rule_ids()` function uses a Python set to check membership—when the reply mentions FIN-001 and FIN-099, it filters to only IDs in the set of passages the search returned, so FIN-099 (hallucinated) is dropped in constant time regardless of how many rules exist. This set-based filtering is what keeps fake sources out of citations.
 7. My first answer to "What is FinnacleDesk?" used 44 input tokens and 37 output tokens (81 total) and took 2.22 seconds. At Gemini Flash pricing, that costs a fraction of a cent per answer. The token counts come directly from Gemini's `usage_metadata` and are sent to LangSmith for cost tracking, so we never estimate or guess what an answer costs.
 8.
